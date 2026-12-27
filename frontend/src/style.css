@@ -1,0 +1,143 @@
+/* Both themes use the same names. index.html sets data-theme before the page is drawn. */
+:root {
+  color-scheme: light;
+  --page: #ffffff;
+  --raised: #f1f2f4;
+  --edge: #d9dbe0;
+  --grid: #eef0f2;
+  --ink: #1b1c20;
+  --ink-2: #5b606b;
+  /* Series colours never mean good or bad; up and down always do. */
+  --series-a: #2a6fdb;
+  --series-a-fill: rgb(42 111 219 / 0.1);
+  --series-b: #c96f0a;
+  --up: #26a69a;
+  --down: #ef5350;
+  font-family: 'Anek Latin Variable', system-ui, sans-serif;
+  font-size: 106.25%;
+  color: var(--ink);
+  background: var(--page);
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --page: #131417;
+  --raised: #202227;
+  --edge: #33363d;
+  --grid: #1e2025;
+  --ink: #e7e8eb;
+  --ink-2: #9ca1ac;
+  --series-a: #4a86f0;
+  --series-a-fill: rgb(74 134 240 / 0.14);
+  --series-b: #d98a1f;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { max-width: 1440px; margin: 0 auto; padding: 14px 40px 24px; line-height: 1.4; }
+h1, h2, p, dl, dd { margin: 0; }
+a { color: inherit; }
+:focus-visible { outline: 2px solid var(--series-a); outline-offset: 2px; }
+.a { color: var(--series-a); }
+.small { color: var(--ink-2); font-size: 0.8125rem; }
+
+.top { display: flex; align-items: center; gap: 28px; }
+h1, #stamp { font-family: Kalam, cursive; font-weight: 700; }
+h1 { font-size: 3rem; line-height: 1.2; transform: rotate(-3deg); }
+.top p { max-width: 72ch; color: var(--ink-2); text-wrap: pretty; }
+#theme { margin-left: auto; flex: none; }
+
+main { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 48px; margin-top: 18px; }
+
+/* Plain words you can click. The current choice is underlined. */
+button {
+  min-height: 32px; padding: 0 2px; border: 0; background: none;
+  color: var(--ink-2); font: inherit; font-size: 0.9375rem; cursor: pointer;
+}
+button:hover { color: var(--ink); }
+button[aria-pressed='true'] { color: var(--ink); font-weight: 600; text-decoration: underline 2px; text-underline-offset: 6px; }
+button:disabled { opacity: 0.4; pointer-events: none; }
+.buttons { display: flex; flex-wrap: wrap; gap: 0 14px; }
+
+.controls { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 32px; }
+.versus { display: flex; align-items: baseline; gap: 10px; margin-right: auto; font-size: 1.75rem; font-weight: 700; }
+.versus h2 { font-size: inherit; white-space: nowrap; }
+.picker { position: relative; display: flex; align-items: center; }
+.picker::after { /* a small arrow, so it's clear this word can be changed */
+  content: ''; width: 8px; height: 8px; margin: -4px 4px 0 -12px; pointer-events: none;
+  border: solid var(--series-b); border-width: 0 2px 2px 0; transform: rotate(45deg);
+}
+.picker input {
+  width: 250px; padding: 0 22px 0 0; border: 0; border-bottom: 2px dashed var(--series-b); border-radius: 0; background: none;
+  color: var(--series-b); font: inherit; line-height: 1.3; text-overflow: ellipsis; cursor: pointer;
+}
+.picker input::placeholder { color: var(--ink-2); font-weight: 400; }
+#picker-list {
+  position: absolute; z-index: 20; top: calc(100% + 6px); left: 0; width: min(360px, calc(100vw - 32px)); max-height: 320px;
+  overflow: auto; margin: 0; padding: 4px; list-style: none; font-size: 1rem; font-weight: 400;
+  background: var(--page); border: 1px solid var(--edge); border-radius: 6px; box-shadow: 0 10px 28px rgb(0 0 0 / 0.16);
+}
+#picker-list li { padding: 7px 10px; border-radius: 4px; cursor: pointer; }
+#picker-list li.empty { color: var(--ink-2); cursor: default; }
+#picker-list span { display: block; font-weight: 600; }
+#picker-list small { display: block; overflow: hidden; color: var(--ink-2); font-size: 0.8125rem; text-overflow: ellipsis; white-space: nowrap; }
+#picker-list li:not(.empty):hover, #picker-list li.active { background: var(--raised); }
+#picker-list li[aria-selected='true'] span { color: var(--series-b); }
+
+#plot { margin-top: 10px; transition: opacity 0.15s; }
+[aria-busy='true'] #plot { opacity: 0.5; }
+.legend { display: flex; flex-wrap: wrap; gap: 2px 24px; margin: 0 0 6px; padding: 0; list-style: none; font-size: 0.9375rem; font-variant-numeric: tabular-nums; }
+.legend li { display: flex; align-items: center; gap: 7px; }
+.legend small, .month { color: var(--ink-2); font-size: inherit; }
+.month { margin-left: auto; }
+.key { width: 14px; height: 3px; border-radius: 2px; }
+.key.a { background: var(--series-a); }
+.key.b { background: var(--series-b); }
+.stage { position: relative; }
+/* Fill the window, so the chart, the verdict and the sources fit without scrolling. */
+#chart { height: clamp(320px, calc(100vh - 310px), 640px); }
+.table-wrap { position: absolute; inset: 0; z-index: 10; overflow: auto; background: var(--page); border-block: 1px solid var(--edge); }
+table { width: 100%; border-collapse: collapse; font-size: 0.9375rem; font-variant-numeric: tabular-nums; }
+th, td { padding: 5px 12px; text-align: right; border-bottom: 1px solid var(--grid); }
+th:first-child, td:first-child { text-align: left; }
+thead th { position: sticky; top: 0; background: var(--page); }
+#error { padding: 80px 0; }
+.under { display: flex; justify-content: space-between; align-items: baseline; gap: 4px 32px; margin-top: 6px; }
+.under p { max-width: 80ch; color: var(--ink-2); font-size: 0.9375rem; }
+.under .buttons { flex: none; }
+
+aside { align-self: center; }
+#stamp { display: inline-block; margin-bottom: 14px; font-size: 2.125rem; line-height: 1.2; transform: rotate(-3deg); }
+#joke { margin-bottom: 8px; font-size: 1.375rem; font-weight: 700; line-height: 1.25; text-wrap: balance; }
+dl { margin: 22px 0 14px; }
+dl div + div { margin-top: 14px; }
+dt { color: var(--ink-2); font-size: 0.9375rem; }
+dd { display: flex; align-items: center; gap: 16px; font-size: 1.625rem; font-weight: 700; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.scale { /* −1 on the left, 0 at the tick, +1 on the right */
+  position: relative; flex: 1; height: 10px;
+  background: linear-gradient(var(--edge), var(--edge)) center / 100% 2px no-repeat, linear-gradient(var(--ink-2), var(--ink-2)) center / 2px 100% no-repeat;
+}
+.scale::after {
+  content: ''; position: absolute; left: var(--at); top: 50%; width: 12px; height: 12px; border-radius: 50%;
+  background: var(--ink); box-shadow: 0 0 0 2px var(--page); transform: translate(-50%, -50%);
+}
+footer { margin-top: 18px; }
+
+@media (max-width: 960px) {
+  body { padding: 12px 16px 32px; }
+  .top { flex-wrap: wrap; gap: 4px 16px; }
+  .top p { order: 1; }
+  main { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+  #chart { height: clamp(300px, 50vh, 440px); }
+  .versus { font-size: 1.5rem; }
+  .picker input { width: min(210px, 52vw); }
+}
+@media (max-width: 640px) {
+  .under { flex-direction: column; }
+  .month { margin-left: 0; }
+  /* Line the list up with the whole sentence, so it can't run off a small screen. */
+  .picker { position: static; }
+  .versus { position: relative; }
+}
+
+@supports (field-sizing: content) { /* let the underline hug the word */
+  .picker input { field-sizing: content; width: auto; min-width: 5ch; max-width: min(320px, 60vw); }
+}

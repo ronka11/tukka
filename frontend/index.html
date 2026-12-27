@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>tukka</title>
+    <meta name="description" content="The Nifty next to everyday things, to see what’s really linked and what’s just a tukka (Hindi for a fluke)." />
+    <script>
+      // Runs before anything is drawn, so the page never flashes in the wrong theme.
+      document.documentElement.dataset.theme =
+        localStorage.getItem('theme') ?? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    </script>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🩲</text></svg>" />
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <header class="top">
+      <h1>tukka?</h1>
+      <p>
+        <i>Tukka</i> (<span lang="hi">तुक्का</span>) is Hindi for a fluke. This puts the Nifty next to everyday things,
+        like onions and underwear, to see what’s really linked and what’s just a tukka.
+      </p>
+      <button id="theme" type="button"></button>
+    </header>
+
+    <main>
+      <section id="card" aria-busy="true">
+        <div class="controls">
+          <div class="versus">
+            <h2><span class="a" id="first">Nifty 50</span> vs.</h2>
+            <div class="picker">
+              <input
+                id="picker" type="text" role="combobox" aria-label="Compare the Nifty with" aria-autocomplete="list"
+                aria-expanded="false" aria-controls="picker-list" autocomplete="off" spellcheck="false" placeholder="pick something"
+              />
+              <ul id="picker-list" role="listbox" aria-label="Things to compare" hidden></ul>
+            </div>
+          </div>
+          <div class="buttons" id="views" role="group" aria-label="How to compare"></div>
+          <div class="buttons" id="ranges" role="group" aria-label="Time range"></div>
+        </div>
+
+        <div id="plot">
+          <ul class="legend" id="legend"></ul>
+          <div class="stage">
+            <div id="chart"></div>
+            <div class="table-wrap" id="table-wrap" tabindex="0" role="region" aria-label="The numbers behind the chart" hidden>
+              <table id="table"></table>
+            </div>
+          </div>
+        </div>
+        <p id="error" role="alert" hidden></p>
+
+        <div class="under">
+          <p id="note"></p>
+          <div class="buttons">
+            <button id="numbers" type="button" aria-pressed="false">Numbers</button>
+            <button id="save" type="button">Save image</button>
+          </div>
+        </div>
+      </section>
+
+      <aside id="result" aria-label="Verdict" hidden>
+        <p id="stamp"></p>
+        <h2 id="joke"></h2>
+        <p id="fact"></p>
+        <dl>
+          <div>
+            <dt>Do the lines look alike?</dt>
+            <dd id="level"></dd>
+          </div>
+          <div>
+            <dt>Do they move together each month?</dt>
+            <dd id="change"></dd>
+          </div>
+        </dl>
+        <p class="small">+1 is a perfect match, 0 is no link, −1 is exact opposites. The second one is the fairer test.</p>
+      </aside>
+    </main>
+
+    <footer class="small" id="sources"></footer>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
